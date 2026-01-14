@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCR - Gestion des Infractions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #334155;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e293b 0%, #334155 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 25px;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+            overflow-y: auto;
+            border-radius: 0 20px 20px 0;
+        }
+        .sidebar h2 {
+            margin: 0 0 25px 0;
+            font-size: 1.8em;
+            text-align: center;
+            border-bottom: 2px solid #475569;
+            padding-bottom: 15px;
+            font-weight: 700;
+        }
+        .sidebar a {
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            margin: 8px 0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .sidebar a:hover {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            transform: translateX(10px);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        .sidebar a.active {
+            background: linear-gradient(90deg, #1d4ed8, #1e40af);
+            box-shadow: 0 4px 15px rgba(29, 78, 216, 0.4);
+        }
+        .content {
+            margin-left: 300px;
+            padding: 40px;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px 0 0 20px;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+        }
+        .content h2 {
+            margin-bottom: 30px;
+            color: #1e293b;
+            font-size: 2.5em;
+            text-align: center;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in;
+        }
+        .card h3 {
+            margin-bottom: 20px;
+            color: #1e293b;
+            font-size: 1.5em;
+            font-weight: 600;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.2em;
+        }
+        input, select {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 10px rgba(37, 99, 235, 0.3);
+            outline: none;
+        }
+        select {
+            appearance: none;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIiIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDEyIDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik0xIDFMNiA2TDExIDEiIHN0cm9rZT0iIzk0QTNCOCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+') no-repeat right 15px center;
+            background-color: white;
+            padding-right: 45px;
+        }
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        button:hover {
+            background: linear-gradient(90deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(29, 78, 216, 0.4);
+        }
+        .btn-add {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        tbody tr:hover {
+            background: #f1f5f9;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        .status.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+        .status.resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+        .actions button {
+            padding: 5px 10px;
+            font-size: 0.9em;
+        }
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+                border-radius: 0;
+            }
+            .content {
+                margin-left: 0;
+                padding: 20px;
+                border-radius: 0;
+            }
+            table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-shield-alt"></i> PCR</h2>
+        <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="vehicules.html"><i class="fas fa-car"></i> Véhicules</a>
+        <a href="scan.html"><i class="fas fa-camera"></i> Scanner QR</a>
+        <a href="infractions.html" class="active"><i class="fas fa-exclamation-triangle"></i> Infractions</a>
+        <a href="utilisateurs.html"><i class="fas fa-users"></i> Utilisateurs Actifs</a>
+        <a href="tendances.html"><i class="fas fa-chart-line"></i> Tendances</a>
+        <a href="index.html"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </div>
+
+    <div class="content">
+        <h2><i class="fas fa-exclamation-triangle"></i> Gestion des Infractions - PCR</h2>
+        
+        <div class="card">
+            <h3><i class="fas fa-plus-circle"></i> Enregistrer une nouvelle infraction</h3>
+            <form id="infractionForm">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="conducteur" placeholder="Nom du conducteur" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-car"></i>
+                    <input type="text" id="plaque" placeholder="Plaque (ex: 1234AB/01)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-list"></i>
+                    <select id="typeInfraction" required>
+                        <option value="">Type d'infraction</option>
+                        <option value="Excès de vitesse">Excès de vitesse</option>
+                        <option value="Stationnement">Stationnement</option>
+                        <option value="Alcoolémie">Alcoolémie</option>
+                        <option value="Autres">Autres</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <select id="ville" required>
+                        <option value="">Ville</option>
+                        <option value="Lubumbashi">Lubumbashi</option>
+                        <option value="Kinshasa">Kinshasa</option>
+                        <option value="Kolwezi">Kolwezi</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-add"><i class="fas fa-save"></i> Enregistrer</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-list"></i> Liste des infractions</h3>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher par conducteur, plaque ou type...">
+            </div>
+            <table id="infractionTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Conducteur</th>
+                        <th>Plaque</th>
+                        <th>Type</th>
+                        <th>Ville</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Données dynamiques ajoutées via JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let infractions = JSON.parse(localStorage.getItem('infractions')) || [];
+
+        function renderTable(filteredInfractions = infractions) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+            filteredInfractions.forEach((infraction, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${infraction.date}</td>
+                    <td>${infraction.conducteur}</td>
+                    <td>${infraction.plaque}</td>
+                    <td>${infraction.type}</td>
+                    <td>${infraction.ville}</td>
+                    <td><span class="status ${infraction.statut === 'Résolue' ? 'resolved' : 'pending'}">${infraction.statut}</span></td>
+                    <td class="actions">
+                        <button onclick="toggleStatus(${index})"><i class="fas fa-check"></i></button>
+                        <button onclick="deleteInfraction(${index})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        document.getElementById('infractionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const conducteur = document.getElementById('conducteur').value;
+            const plaque = document.getElementById('plaque').value;
+            const type = document.getElementById('typeInfraction').value;
+            const ville = document.getElementById('ville').value;
+            const date = new Date().toLocaleDateString('fr-FR');
+            const statut = 'En attente';
+
+            infractions.push({ date, conducteur, plaque, type, ville, statut });
+            localStorage.setItem('infractions', JSON.stringify(infractions));
+            renderTable();
+            this.reset();
+        });
+
+        function toggleStatus(index) {
+            infractions[index].statut = infractions[index].statut === 'Résolue' ? 'En attente' : 'Résolue';
+            localStorage.setItem('infractions', JSON.stringify(infractions));
+            renderTable();
+        }
+
+        function deleteInfraction(index) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette infraction ?')) {
+                infractions.splice(index, 1);
+                localStorage.setItem('infractions', JSON.stringify(infractions));
+                renderTable();
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const filtered = infractions.filter(infraction =>
+                infraction.conducteur.toLowerCase().includes(query) ||
+                infraction.plaque.toLowerCase().includes(query) ||
+                infraction.type.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        });
+
+        // Charger les données initiales
+        renderTable();
+    </script>
+</body>
+</html>

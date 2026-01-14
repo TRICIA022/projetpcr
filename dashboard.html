@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard PCR</title>
+    <!-- Google Fonts pour une police moderne -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #333;
+        }
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            margin-top: 10px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+        .sidebar a:hover {
+            background: #334155;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+        }
+        .content {
+            margin-left: 270px;
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #0f172a;
+        }
+        .toggle-btn {
+            display: none;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: #2563eb;
+        }
+        .card p {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+            color: #0f172a;
+        }
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        /* Responsivité pour mobiles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .content {
+                margin-left: 0;
+            }
+            .toggle-btn {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <h2><i class="fas fa-shield-alt"></i> PCR</h2>
+        <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="vehicules.html"><i class="fas fa-car"></i> Véhicules</a>
+        <a href="scan.html"><i class="fas fa-qrcode"></i> Scanner QR</a>
+        <a href="infraction.html"><i class="fas fa-exclamation-triangle"></i> Infractions</a>
+        <a href="utilisateurs.html"><i class="fas fa-users"></i> Utilisateurs</a>
+        <a href="tendances.html"><i class="fas fa-chart-line"></i> Tendances</a>
+        <a href="index.html"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </div>
+
+    <div class="content">
+        <div class="header">
+            <h1><i class="fas fa-tachometer-alt"></i> Tableau de bord</h1>
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        </div>
+
+        <div class="cards">
+            <div class="card" onclick="window.location.href='vehicules.html'">
+                <h3><i class="fas fa-car"></i> Véhicules enregistrés</h3>
+                <p id="vehicules-count">1,245</p>
+            </div>
+            <div class="card" onclick="window.location.href='scan.html'">
+                <h3><i class="fas fa-qrcode"></i> Scans QR aujourd'hui</h3>
+                <p id="scans-count">87</p>
+            </div>
+            <div class="card" onclick="window.location.href='infraction.html'">
+                <h3><i class="fas fa-exclamation-triangle"></i> Infractions ce mois</h3>
+                <p id="infractions-count">342</p>
+            </div>
+            <div class="card" onclick="window.location.href='utilisateurs.html'">
+                <h3><i class="fas fa-users"></i> Utilisateurs actifs</h3>
+                <p id="users-count">156</p>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-container">
+                <h3>Infractions par type</h3>
+                <canvas id="infractionsChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Véhicules par région</h3>
+                <canvas id="vehiculesChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>Tendances des infractions (7 jours)</h3>
+                <canvas id="trendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Mise à jour reçue !</div>
+
+    <script>
+        // Fonction pour basculer la sidebar sur mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Variables pour les graphiques
+        let infractionsChart, vehiculesChart, trendsChart;
+
+        // Fonction pour afficher une notification toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Mise à jour des métriques et graphiques
+        function updateDashboard(data) {
+            document.getElementById('vehicules-count').textContent = data.metrics.vehicules.toLocaleString();
+            document.getElementById('scans-count').textContent = data.metrics.scans;
+            document.getElementById('infractions-count').textContent = data.metrics.infractions;
+            document.getElementById('users-count').textContent = data.metrics.users;
+
+            // Mise à jour des graphiques
+            infractionsChart.data.datasets[0].data = data.chartData.infractions;
+            infractionsChart.update();
+
+            vehiculesChart.data.datasets[0].data = data.chartData.vehicules;
+            vehiculesChart.update();
+
+            // Simulation pour le graphique de tendances (ajoute une nouvelle valeur)
+            trendsChart.data.datasets[0].data.push(Math.floor(Math.random() * 50) + 20);
+            if (trendsChart.data.datasets[0].data.length > 7) {
+                trendsChart.data.datasets[0].data.shift();
+            }
+            trendsChart.update();
+
+            showToast('Données mises à jour en temps réel !');
+        }
+
+        // Connexion WebSocket
+        const ws = new WebSocket('ws://localhost:8080');
+
+        ws.onopen = () => {
+            console.log('Connecté au serveur WebSocket');
+            showToast('Connexion établie avec le serveur');
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'update') {
+                updateDashboard(data);
+            }
+        };
+
+        ws.onclose = () => {
+            console.log('Connexion WebSocket fermée');
+            showToast('Connexion perdue - Mode simulation activé');
+            // Fallback : Simulation locale si le serveur est down
+            setInterval(() => {
+                const fakeData = {
+                    metrics: {
+                        vehicules: Math.floor(Math.random() * 100) + 1200,
+                        scans: Math.floor(Math.random() * 20) + 80,
+                        infractions: Math.floor(Math.random() * 50) + 300,
+                        users: Math.floor(Math.random() * 10) + 150
+                    },
+                    chartData: {
+                        infractions: [Math.floor(Math.random() * 50) + 100, Math.floor(Math.random() * 50) + 70, Math.floor(Math.random() * 50) + 40, Math.floor(Math.random() * 50) + 80],
+                        vehicules: [Math.floor(Math.random() * 100) + 350, Math.floor(Math.random() * 100) + 250, Math.floor(Math.random() * 100) + 150, Math.floor(Math.random() * 100) + 100]
+                    }
+                };
+                updateDashboard(fakeData);
+            }, 10000);
+        };
+
+        ws.onerror = (error) => {
+            console.error('Erreur WebSocket:', error);
+            showToast('Erreur de connexion - Mode simulation');
+        };
+
+        // Initialisation des graphiques
+        document.addEventListener('DOMContentLoaded', () => {
+            // Graphique des infractions
+            const infractionsCtx = document.getElementById('infractionsChart').getContext('2d');
+            infractionsChart = new Chart(infractionsCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Excès de vitesse', 'Stationnement', 'Alcoolémie', 'Autres'],
+                    datasets: [{
+                        data: [120, 80, 50, 92],
+                        backgroundColor: ['#ff6384', '#36a2eb', '#cc65fe', '#ffce56']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            // Graphique des véhicules
+            const vehiculesCtx = document.getElementById('vehiculesChart').getContext('2d');
+            vehiculesChart = new Chart(vehiculesCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Lubumbashi', 'Kinshasa', 'Mbuji-Mayi', 'Kolwezi'],
+                    datasets: [{
+                        label: 'Véhicules',
+                        data: [400, 300, 200, 150],
+                        backgroundColor: '#2563eb'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Nouveau graphique de tendances (ligne)
+            const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+            trendsChart = new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['J-6', 'J-5', 'J-4', 'J-3', 'J-2', 'J-1', 'Aujourd\'hui'],
+                    datasets: [{
+                        label: 'Infractions',
+                        data: [20, 35, 45, 30, 50, 40, 55],
+                        borderColor: '#ff6384',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

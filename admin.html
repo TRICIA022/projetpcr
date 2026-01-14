@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCR - Panel Administrateur</title>
+    <style>
+        /* Styles modernes et responsives */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h2 {
+            margin: 0;
+        }
+        .btn-admin-add {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-admin-add:hover {
+            background: #0056b3;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .mini-card {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .card {
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.9em;
+        }
+        .super-admin {
+            background: #dc3545;
+            color: white;
+        }
+        .regional-admin {
+            background: #ffc107;
+            color: black;
+        }
+        .btn-edit, .btn-delete {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-delete {
+            background: #dc3545;
+        }
+        .btn-edit:hover, .btn-delete:hover {
+            opacity: 0.8;
+        }
+        .search-bar {
+            margin-bottom: 15px;
+        }
+        .search-bar input {
+            padding: 8px;
+            width: 100%;
+            max-width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .form-add {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .form-add input, .form-add select {
+            display: block;
+            margin-bottom: 10px;
+            padding: 8px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .form-add button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        @media (max-width: 768px) {
+            .header-flex {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-flex">
+            <h2>⚙️ Gestion des Administrateurs</h2>
+            <button class="btn-admin-add" onclick="toggleForm()">+ Créer un compte Admin</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="mini-card">Total Admins: <strong>12</strong></div>
+            <div class="mini-card">Logs système: <strong style="color: green;">Normal</strong></div>
+            <div class="mini-card">Tentatives échouées: <strong style="color: red;">3</strong></div>
+        </div>
+
+        <div class="card">
+            <h3>Liste des privilèges administratifs</h3>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher un admin..." onkeyup="filterTable()">
+            </div>
+            <table id="adminTable">
+                <thead>
+                    <tr>
+                        <th>Nom de l'Admin</th>
+                        <th>Niveau d'accès</th>
+                        <th>Dernière Connexion</th>
+                        <th>Actions autorisées</th>
+                        <th>Contrôle</th>
+                    </tr>
+                </thead>
+                <tbody id="adminList">
+                    <tr>
+                        <td><strong>Laurent Bachir</strong></td>
+                        <td><span class="badge super-admin">Super Admin</span></td>
+                        <td>Aujourd'hui, 12:45</td>
+                        <td>Gestion totale</td>
+                        <td>
+                            <button class="btn-edit" onclick="editAdmin(this)">Modifier</button>
+                            <button class="btn-delete" onclick="deleteAdmin(this)">Supprimer</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Admin_Kinshasa</strong></td>
+                        <td><span class="badge regional-admin">Régional</span></td>
+                        <td>Hier, 18:20</td>
+                        <td>Lecture / Modification</td>
+                        <td>
+                            <button class="btn-edit" onclick="editAdmin(this)">Modifier</button>
+                            <button class="btn-delete" onclick="deleteAdmin(this)">Supprimer</button>
+                        </td>
+                    </tr>
+                    <!-- Exemples supplémentaires pour réalisme -->
+                    <tr>
+                        <td><strong>Marie Dupont</strong></td>
+                        <td><span class="badge regional-admin">Régional</span></td>
+                        <td>Il y a 2 jours, 09:15</td>
+                        <td>Lecture seule</td>
+                        <td>
+                            <button class="btn-edit" onclick="editAdmin(this)">Modifier</button>
+                            <button class="btn-delete" onclick="deleteAdmin(this)">Supprimer</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Jean-Paul Moreau</strong></td>
+                        <td><span class="badge super-admin">Super Admin</span></td>
+                        <td>Aujourd'hui, 08:30</td>
+                        <td>Gestion totale</td>
+                        <td>
+                            <button class="btn-edit" onclick="editAdmin(this)">Modifier</button>
+                            <button class="btn-delete" onclick="deleteAdmin(this)">Supprimer</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Formulaire d'ajout/modification -->
+        <div class="form-add" id="addForm">
+            <h4 id="formTitle">Ajouter un Admin</h4>
+            <input type="text" id="adminName" placeholder="Nom de l'Admin" required>
+            <select id="adminLevel">
+                <option value="Super Admin">Super Admin</option>
+                <option value="Régional">Régional</option>
+            </select>
+            <input type="text" id="adminActions" placeholder="Actions autorisées" required>
+            <button onclick="saveAdmin()">Enregistrer</button>
+            <button onclick="toggleForm()">Annuler</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 PCR - Panel Administrateur. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        // Fonctions JavaScript pour interactivité
+        let editingRow = null;
+
+        function toggleForm() {
+            const form = document.getElementById('addForm');
+            form.style.display = form.style.display === 'block' ? 'none' : 'block';
+            document.getElementById('formTitle').textContent = 'Ajouter un Admin';
+            document.getElementById('adminName').value = '';
+            document.getElementById('adminLevel').value = 'Super Admin';
+            document.getElementById('adminActions').value = '';
+            editingRow = null;
+        }
+
+        function saveAdmin() {
+            const name = document.getElementById('adminName').value;
+            const level = document.getElementById('adminLevel').value;
+            const actions = document.getElementById('adminActions').value;
+            if (!name || !actions) return alert('Veuillez remplir tous les champs.');
+
+            const tbody = document.getElementById('adminList');
+            if (editingRow) {
+                // Modifier la ligne existante
+                editingRow.cells[0].innerHTML = `<strong>${name}</strong>`;
+                editingRow.cells[1].innerHTML = `<span class="badge ${level === 'Super Admin' ? 'super-admin' : 'regional-admin'}">${level}</span>`;
+                editingRow.cells[3].textContent = actions;
+            } else {
+                // Ajouter une nouvelle ligne
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><strong>${name}</strong></td>
+                    <td><span class="badge ${level === 'Super Admin' ? 'super-admin' : 'regional-admin'}">${level}</span></td>
+                    <td>Jamais connecté</td>
+                    <td>${actions}</td>
+                    <td>
+                        <button class="btn-edit" onclick="editAdmin(this)">Modifier</button>
+                        <button class="btn-delete" onclick="deleteAdmin(this)">Supprimer</button>
+                    </td>
+                `;
+            }
+            toggleForm();
+        }
+
+        function editAdmin(button) {
+            editingRow = button.closest('tr');
+            document.getElementById('adminName').value = editingRow.cells[0].textContent.replace(/<[^>]*>/g, '').trim();
+            document.getElementById('adminLevel').value = editingRow.cells[1].textContent.trim();
+            document.getElementById('adminActions').value = editingRow.cells[3].textContent;
+            document.getElementById('formTitle').textContent = 'Modifier un Admin';
+            document.getElementById('addForm').style.display = 'block';
+        }
+
+        function deleteAdmin(button) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet admin ?')) {
+                button.closest('tr').remove();
+            }
+        }
+
+        function filterTable() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#adminList tr');
+            rows.forEach(row => {
+                const name = row.cells[0].textContent.toLowerCase();
+                row.style.display = name.includes(input) ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+</html>

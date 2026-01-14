@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Véhicules</title>
+    <!-- Google Fonts pour une police moderne -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #333;
+        }
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            margin-top: 10px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #334155;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+        }
+        .content {
+            margin-left: 270px;
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #0f172a;
+        }
+        .toggle-btn {
+            display: none;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+        .form-container h2 {
+            margin-bottom: 20px;
+            color: #2563eb;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+        input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 5px rgba(37, 99, 235, 0.5);
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+            transform: scale(1.05);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        .search-bar input {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .vehicle-list {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .vehicle-list h2 {
+            margin-bottom: 20px;
+            color: #2563eb;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+        }
+        .actions button {
+            margin-right: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .edit-btn {
+            background: #f59e0b;
+            color: white;
+        }
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .toast.error {
+            background: #ef4444;
+        }
+        /* Responsivité pour mobiles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .content {
+                margin-left: 0;
+            }
+            .toggle-btn {
+                display: block;
+            }
+            .form-container {
+                max-width: 100%;
+            }
+            table {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <h2><i class="fas fa-shield-alt"></i> PCR</h2>
+        <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="vehicules.html" class="active"><i class="fas fa-car"></i> Véhicules</a>
+        <a href="scan.html"><i class="fas fa-qrcode"></i> Scanner QR</a>
+        <a href="infraction.html"><i class="fas fa-exclamation-triangle"></i> Infractions</a>
+        <a href="utilisateurs.html"><i class="fas fa-users"></i> Utilisateurs</a>
+        <a href="tendances.html"><i class="fas fa-chart-line"></i> Tendances</a>
+        <a href="index.html"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </div>
+    </div>
+
+    <div class="content">
+        <div class="header">
+            <h1><i class="fas fa-car"></i> Gestion des Véhicules</h1>
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        </div>
+
+        <div class="form-container">
+            <h2><i class="fas fa-plus"></i> Enregistrer un véhicule</h2>
+            <form id="vehicleForm">
+                <div class="input-group">
+                    <i class="fas fa-id-card"></i>
+                    <input type="text" id="plaque" placeholder="Plaque d'immatriculation" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-car-side"></i>
+                    <input type="text" id="marque" placeholder="Marque" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-palette"></i>
+                    <input type="text" id="couleur" placeholder="Couleur" required>
+                </div>
+                <button type="submit"><i class="fas fa-save"></i> Enregistrer</button>
+            </form>
+        </div>
+
+        <div class="vehicle-list">
+            <h2><i class="fas fa-list"></i> Véhicules enregistrés</h2>
+            <div class="search-bar">
+                <input type="text" id="search" placeholder="Rechercher par plaque ou marque...">
+            </div>
+            <table id="vehicleTable">
+                <thead>
+                    <tr>
+                        <th>Plaque</th>
+                        <th>Marque</th>
+                        <th>Couleur</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Les véhicules seront ajoutés ici dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Fonction pour basculer la sidebar sur mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Fonction pour afficher une notification toast
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.toggle('error', isError);
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Charger les véhicules depuis localStorage
+        function loadVehicles() {
+            const vehicles = JSON.parse(localStorage.getItem('vehicles')) || [];
+            const tbody = document.querySelector('#vehicleTable tbody');
+            tbody.innerHTML = '';
+            vehicles.forEach((vehicle, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${vehicle.plaque}</td>
+                    <td>${vehicle.marque}</td>
+                    <td>${vehicle.couleur}</td>
+                    <td class="actions">
+                        <button class="edit-btn" onclick="editVehicle(${index})"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn" onclick="deleteVehicle(${index})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Enregistrer un véhicule
+        document.getElementById('vehicleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const plaque = document.getElementById('plaque').value.trim();
+            const marque = document.getElementById('marque').value.trim();
+            const couleur = document.getElementById('couleur').value.trim();
+
+            if (!plaque || !marque || !couleur) {
+                showToast('Tous les champs sont requis.', true);
+                return;
+            }
+
+            const vehicles = JSON.parse(localStorage.getItem('vehicles')) || [];
+            vehicles.push({ plaque, marque, couleur });
+            localStorage.setItem('vehicles', JSON.stringify(vehicles));
+
+            this.reset();
+            loadVehicles();
+            showToast('Véhicule enregistré avec succès !');
+        });
+
+        // Modifier un véhicule
+        function editVehicle(index) {
+            const vehicles = JSON.parse(localStorage.getItem('vehicles')) || [];
+            const vehicle = vehicles[index];
+            document.getElementById('plaque').value = vehicle.plaque;
+            document.getElementById('marque').value = vehicle.marque;
+            document.getElementById('couleur').value = vehicle.couleur;
+            deleteVehicle(index); // Supprimer l'ancien pour le remplacer
+        }
+
+        // Supprimer un véhicule
+        function deleteVehicle(index) {
+            const vehicles = JSON.parse(localStorage.getItem('vehicles')) || [];
+            vehicles.splice(index, 1);
+            localStorage.setItem('vehicles', JSON.stringify(vehicles));
+            loadVehicles();
+            showToast('Véhicule supprimé.');
+        }
+
+        // Recherche en temps réel
+        document.getElementById('search').addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#vehicleTable tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // Charger les véhicules au démarrage
+        loadVehicles();
+    </script>
+</body>
+</html>

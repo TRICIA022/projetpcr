@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner QR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #334155;
+            overflow-x: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1e293b 0%, #334155 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 25px;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+            overflow-y: auto;
+            border-radius: 0 20px 20px 0;
+        }
+        .sidebar h2 {
+            margin: 0 0 25px 0;
+            font-size: 1.8em;
+            text-align: center;
+            border-bottom: 2px solid #475569;
+            padding-bottom: 15px;
+            font-weight: 700;
+        }
+        .sidebar a {
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            text-decoration: none;
+            margin: 8px 0;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .sidebar a:hover {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            transform: translateX(10px);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        .sidebar a.active {
+            background: linear-gradient(90deg, #1d4ed8, #1e40af);
+            box-shadow: 0 4px 15px rgba(29, 78, 216, 0.4);
+        }
+        .content {
+            margin-left: 300px;
+            padding: 40px;
+            min-height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px 0 0 20px;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+        }
+        .content h1 {
+            margin-bottom: 30px;
+            color: #1e293b;
+            font-size: 2.5em;
+            text-align: center;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .scanner-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            animation: fadeIn 1s ease-in;
+        }
+        .scanner {
+            width: 350px;
+            height: 350px;
+            background: white;
+            border: 4px dashed #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        .scanner:hover {
+            transform: scale(1.05);
+        }
+        #preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        button:hover {
+            background: linear-gradient(90deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(29, 78, 216, 0.4);
+        }
+        button:disabled {
+            background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            font-weight: 600;
+            color: #1e293b;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 15px;
+                border-radius: 0;
+            }
+            .content {
+                margin-left: 0;
+                padding: 20px;
+                border-radius: 0;
+            }
+            .scanner {
+                width: 300px;
+                height: 300px;
+            }
+            .content h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-qrcode"></i> PCR</h2>
+        <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="vehicules.html"><i class="fas fa-car"></i> Véhicules</a>
+        <a href="scan.html" class="active"><i class="fas fa-camera"></i> Scanner QR</a>
+        <a href="infraction.html"><i class="fas fa-exclamation-triangle"></i> Infractions</a>
+        <a href="utilisateurs.html"><i class="fas fa-users"></i> Utilisateurs</a>
+        <a href="tendances.html"><i class="fas fa-chart-line"></i> Tendances</a>
+        <a href="index.html"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </div>
+    </div>
+
+    <div class="content">
+        <h1><i class="fas fa-qrcode"></i> Scanner le QR Code</h1>
+        <div class="scanner-container">
+            <div class="scanner">
+                <video id="preview"></video>
+            </div>
+            <div class="controls">
+                <button id="startButton"><i class="fas fa-play"></i> Démarrer la caméra</button>
+                <button id="stopButton" disabled><i class="fas fa-stop"></i> Arrêter la caméra</button>
+            </div>
+            <div id="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Inclure la bibliothèque Instascan pour le scan QR -->
+    <script src="https://rawgit.com/schmich/instascan-builds/master/instascan.min.js"></script>
+    <script>
+        let scanner = null;
+        const preview = document.getElementById('preview');
+        const startButton = document.getElementById('startButton');
+        const stopButton = document.getElementById('stopButton');
+        const resultDiv = document.getElementById('result');
+
+        startButton.addEventListener('click', () => {
+            if (scanner) {
+                scanner.stop();
+            }
+            scanner = new Instascan.Scanner({ video: preview });
+            scanner.addListener('scan', function (content) {
+                resultDiv.textContent = 'QR Code scanné : ' + content;
+                resultDiv.style.display = 'block';
+                // Ici, vous pouvez ajouter une logique pour traiter le contenu du QR (ex: redirection, envoi à un serveur)
+            });
+            Instascan.Camera.getCameras().then(function (cameras) {
+                if (cameras.length > 0) {
+                    scanner.start(cameras[0]);
+                    startButton.disabled = true;
+                    stopButton.disabled = false;
+                } else {
+                    alert('Aucune caméra trouvée.');
+                }
+            }).catch(function (e) {
+                console.error(e);
+                alert('Erreur lors de l\'accès à la caméra.');
+            });
+        });
+
+        stopButton.addEventListener('click', () => {
+            if (scanner) {
+                scanner.stop();
+                scanner = null;
+            }
+            startButton.disabled = false;
+            stopButton.disabled = true;
+            resultDiv.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

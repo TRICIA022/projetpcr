@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCR - Tendances et Régions</title>
+    <!-- Google Fonts pour une police moderne -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #333;
+        }
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .sidebar h2 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .sidebar a {
+            color: white;
+            display: block;
+            padding: 12px 15px;
+            text-decoration: none;
+            margin-top: 10px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #334155;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+        }
+        .content {
+            margin-left: 270px;
+            padding: 30px;
+            transition: margin-left 0.3s ease;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #0f172a;
+        }
+        .toggle-btn {
+            display: none;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h2, h3 {
+            color: #2563eb;
+        }
+        canvas {
+            max-width: 100%;
+            height: 300px;
+        }
+        .search-bar {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .search-bar input {
+            padding: 8px;
+            width: 100%;
+            max-width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .btn-export {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .btn-export:hover {
+            background: #1d4ed8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+        }
+        .trend-up {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        .trend-down {
+            color: #10b981;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+        }
+        /* Responsivité pour mobiles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .content {
+                margin-left: 0;
+            }
+            .toggle-btn {
+                display: block;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            table {
+                font-size: 0.9em;
+            }
+            .search-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar" id="sidebar">
+        <h2><i class="fas fa-shield-alt"></i> PCR</h2>
+        <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+        <a href="vehicules.html"><i class="fas fa-car"></i> Véhicules</a>
+        <a href="scan.html"><i class="fas fa-qrcode"></i> Scanner QR</a>
+        <a href="infraction.html"><i class="fas fa-exclamation-triangle"></i> Infractions</a>
+        <a href="utilisateurs.html"><i class="fas fa-users"></i> Utilisateurs</a>
+        <a href="index.html"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+    </div>
+
+    <div class="content">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Tendances et Régions</h1>
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="card">
+                <h3>Tendances des infractions (7 derniers jours)</h3>
+                <canvas id="tendancesChart" aria-label="Graphique des tendances des infractions sur 7 jours"></canvas>
+            </div>
+
+            <div class="card">
+                <h3>Véhicules enregistrés par Région</h3>
+                <canvas id="regionsChart" aria-label="Graphique des véhicules par région"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Rapport détaillé par zone géographique</h3>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher une ville/région..." onkeyup="filterTable()">
+                <button class="btn-export" onclick="exportTable()">Exporter en CSV</button>
+            </div>
+            <table id="regionsTable">
+                <thead>
+                    <tr>
+                        <th>Ville / Région</th>
+                        <th>Véhicules</th>
+                        <th>Infractions cumulées</th>
+                        <th>Taux de criminalité routière</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Lubumbashi</strong></td>
+                        <td>397</td>
+                        <td>112</td>
+                        <td><span class="trend-up">↑ 12%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kinshasa</strong></td>
+                        <td>250</td>
+                        <td>95</td>
+                        <td><span class="trend-down">↓ 5%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mbuji-Mayi</strong></td>
+                        <td>190</td>
+                        <td>60</td>
+                        <td><span>- 2%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kolwezi</strong></td>
+                        <td>150</td>
+                        <td>41</td>
+                        <td><span class="trend-up">↑ 8%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Goma</strong></td>
+                        <td>180</td>
+                        <td>78</td>
+                        <td><span class="trend-down">↓ 3%</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Kisangani</strong></td>
+                        <td>120</td>
+                        <td>45</td>
+                        <td><span class="trend-up">↑ 15%</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 PCR - Analyses des Tendances. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        // Fonction pour basculer la sidebar sur mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Initialisation des graphiques avec Chart.js
+        document.addEventListener('DOMContentLoaded', function() {
+            // Graphique des tendances (ligne)
+            const tendancesCtx = document.getElementById('tendancesChart').getContext('2d');
+            new Chart(tendancesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jour 1', 'Jour 2', 'Jour 3', 'Jour 4', 'Jour 5', 'Jour 6', 'Jour 7'],
+                    datasets: [{
+                        label: 'Infractions',
+                        data: [20, 25, 30, 22, 35, 28, 40],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: true }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Graphique des régions (barres)
+            const regionsCtx = document.getElementById('regionsChart').getContext('2d');
+            new Chart(regionsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Lubumbashi', 'Kinshasa', 'Mbuji-Mayi', 'Kolwezi', 'Goma', 'Kisangani'],
+                    datasets: [{
+                        label: 'Véhicules',
+                        data: [397, 250, 190, 150, 180, 120],
+                        backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        });
+
+        // Fonction de filtrage de la table
+        function filterTable() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#regionsTable tbody tr');
+            rows.forEach(row => {
+                const city = row.cells[0].textContent.toLowerCase();
+                row.style.display = city.includes(input) ? '' : 'none';
+            });
+        }
+
+        // Fonction d'export en CSV (simulation côté client)
+        function exportTable() {
+            const table = document.getElementById('regionsTable');
+            let csv = [];
+            for (let row of table.rows) {
+                let cols = [];
+                for (let col of row.cells) {
+                    cols.push(col.innerText.replace(/<[^>]*>/g, '').trim());
+                }
+                csv.push(cols.join(','));
+            }
+            const csvContent = csv.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rapport_regions.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
